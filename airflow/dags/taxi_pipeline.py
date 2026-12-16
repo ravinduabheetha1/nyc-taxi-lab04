@@ -21,9 +21,19 @@ def taxi_pipeline():
     def preflight():
         run_job("preflight")
 
-    # TODO: define ingestion, build_models, reconcile tasks.
-    # TODO: configure ingestion retries and wire dependencies.
-    preflight()
+    @task(retries=1, retry_delay=timedelta(seconds=15))
+    def ingest():
+        run_job("ingest")
+
+    @task
+    def build_models():
+        run_job("build")
+
+    @task
+    def reconcile():
+        run_job("verify")
+
+    preflight() >> ingest() >> build_models() >> reconcile()
 
 
 taxi_pipeline()
